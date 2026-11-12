@@ -1,4 +1,5 @@
 using Blog.Application;
+using Blog.Application.Options;
 using Blog.Clients.Web.Api.Auth;
 using Blog.Clients.Web.Api.Errors;
 using Blog.Clients.Web.Api.Installers;
@@ -7,6 +8,7 @@ using Blog.Infrastructure;
 using Blog.Infrastructure.DatabaseMigrations;
 using Carter;
 using Hangfire;
+using Microsoft.Extensions.FileProviders;
 using Serilog;
 
 namespace Blog.Clients.Web.Api;
@@ -63,6 +65,15 @@ public class Program
 
         app.UseDefaultFiles();
 
+        var options = app.Configuration.GetSection(BlogGeneralOptions.Key).Get<BlogGeneralOptions>()!;
+
+        app.UseStaticFiles(new StaticFileOptions
+        {
+            FileProvider = new PhysicalFileProvider(
+                Path.Combine(builder.Environment.ContentRootPath, options.ImagesDirectory)),
+            RequestPath = options.ImagesPrefix
+        });
+
         app.UseSerilogRequestLogging();
 
         app.UseExceptionHandler();
@@ -78,10 +89,7 @@ public class Program
                 };
             });
 
-            app.UseReDoc(x =>
-            {
-                x.Path = "/docs";
-            });
+            app.UseSwaggerUI();
         }
 
         app.MapCarter();

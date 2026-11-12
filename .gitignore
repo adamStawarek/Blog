@@ -366,3 +366,5 @@ FodyWeavers.xsd
 
 /src/blog.client/.angular/
 /src/blog.client/dist/
+/src/Blog.Clients.Web.Api/Media/**
+/infrastructure/media/**

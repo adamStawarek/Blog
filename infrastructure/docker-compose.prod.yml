@@ -16,6 +16,7 @@ services:
       - ConnectionStrings__HangfireDbContext=Server=tcp:database;Initial Catalog=BlogDb;Persist Security Info=False;User Id=sa;Password=${DATABASE_PASS};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;
     volumes:
       - ./logs/web:/app/logs
+      - ./media:/app/media:rw
       -  ${CERT_PATH}:/certs/certificate.pfx:ro
     ports:
       - 80:5000
@@ -39,6 +40,7 @@ services:
       - ConnectionStrings__HangfireDbContext=Server=tcp:database;Initial Catalog=BlogDb;Persist Security Info=False;User Id=sa;Password=${DATABASE_PASS};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;
     volumes:
         - ./logs/jobs:/app/logs
+        - ./media:/app/media:ro
         -  ${CERT_PATH}:/certs/certificate.pfx:ro
         - ./backup:/app/backup:ro
     restart: unless-stopped

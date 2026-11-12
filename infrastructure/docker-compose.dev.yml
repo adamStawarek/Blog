@@ -21,6 +21,7 @@ services:
       - ConnectionStrings__HangfireDbContext=Server=tcp:database;Initial Catalog=BlogDb;Persist Security Info=False;User Id=sa;Password=${DATABASE_PASS};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;
     volumes:
       - ./logs/web/:/app/logs
+      - ./media:/app/media:rw
       - ./../.aspnet/https:/https:ro
       - ./../src/Blog.Clients.Web.Api/appsettings.Development.json:/app/appsettings.Development.json
     ports:
@@ -51,6 +52,7 @@ services:
       - DatabaseBackup__BackupDirectory=/app/backup
     volumes:
       - ./logs/jobs/:/app/logs
+      - ./media:/app/media:ro
       - ./../.aspnet/https:/https:ro
       - ./backup:/app/backup:ro
       - ./../src/Blog.Clients.Jobs/appsettings.Development.json:/app/appsettings.Development.json

@@ -32,7 +32,6 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="SendGrid" />
 		<PackageReference Include="Serilog" />
 		<PackageReference Include="Serilog.AspNetCore" />
 		<PackageReference Include="Serilog.Expressions" />
@@ -52,6 +51,9 @@
 	</ItemGroup>
 	<ItemGroup>
 		<None Include="nswag.json" />
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Media\" />
 	</ItemGroup>
 	<!--Run NSwag command with our configuration file in nswag.json. This is PostBuildEvent-->
 	<Target Name="NSwag" AfterTargets="PostBuildEvent" Condition=" '$(Configuration)' == 'NSwag' ">
