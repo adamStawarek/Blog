@@ -39,9 +39,9 @@ public class Program
 
         builder.Services.AddSerilog();
 
-        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
         builder.Services.AddProblemDetails();
-
+        builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+       
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen();
 
@@ -59,13 +59,17 @@ public class Program
 
         var app = builder.Build();
 
-        app.UseHttpsRedirection();
+        app.UseExceptionHandler();
 
-        app.UseStaticFiles();
+        app.UseHttpsRedirection();
 
         app.UseDefaultFiles();
 
-        var options = app.Configuration.GetSection(BlogGeneralOptions.Key).Get<BlogGeneralOptions>()!;
+        app.UseStaticFiles();
+
+        var options = app.Configuration
+            .GetSection(BlogGeneralOptions.Key)
+            .Get<BlogGeneralOptions>()!;
 
         app.UseStaticFiles(new StaticFileOptions
         {
@@ -75,8 +79,6 @@ public class Program
         });
 
         app.UseSerilogRequestLogging();
-
-        app.UseExceptionHandler();
 
         if (app.Environment.IsDevelopment())
         {
@@ -92,10 +94,10 @@ public class Program
             app.UseSwaggerUI();
         }
 
-        app.MapCarter();
-
         app.UseAuthentication();
         app.UseAuthorization();
+
+        app.MapCarter();
 
         app.MapHangfireDashboardWithAuthorizationPolicy(BlogAuthPolicies.AdminAccess);
 
