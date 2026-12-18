@@ -4,7 +4,6 @@ using Blog.Domain.Entities.Enumerators;
 using Blog.Tests.DatabaseUtils;
 using Microsoft.EntityFrameworkCore;
 using System.Net;
-using System.Net.Http.Json;
 
 namespace Blog.Clients.Web.Api.Tests.Integration.Features.Articles;
 
