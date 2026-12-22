@@ -71,7 +71,7 @@ services:
     container_name: cli-apply-migrations
     command: ["database", "apply-migrations"]
     volumes:
-      - ./media:/app/media:ro
+      - ./media:/app/media:rw
     depends_on:
       database:
         condition: service_healthy
