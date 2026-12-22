@@ -1,6 +1,7 @@
 ﻿using Blog.Application.Options;
 using Blog.Clients.Web.Api.Auth;
 using Blog.Domain.Entities;
+using Blog.Infrastructure.Database;
 using Carter;
 using FluentResults;
 using FluentValidation;
@@ -20,8 +21,10 @@ public static class CreateImages
 
     public sealed class Validator : AbstractValidator<Command>
     {
-        public Validator()
+        public Validator(IOptions<BlogGeneralOptions> options)
         {
+            var maxImageBytes = options.Value.MaxImageBytes;
+
             RuleFor(c => c.Files)
               .NotEmpty()
               .WithMessage("At least one file is required.");
@@ -31,6 +34,14 @@ public static class CreateImages
               .WithMessage("All files must be non-empty.");
 
             RuleFor(c => c.Files)
+              .Must(files => files.All(file => file.Length <= maxImageBytes))
+              .WithMessage($"Each file must not exceed {maxImageBytes / 1024} KB.");
+
+            RuleFor(c => c.Files)
+              .Must(files => files.All(file => Path.GetFileNameWithoutExtension(file.FileName).Length is > 0 and <= 200))
+              .WithMessage("All file names must have between 1 and 200 characters.");
+
+            RuleFor(c => c.Files)
               .Must(files => files.All(file => Image.AllowedExtensions.Contains(Path.GetExtension(file.FileName).ToLowerInvariant())))
               .WithMessage("All files must be of an allowed type.");
         }
@@ -38,33 +49,55 @@ public static class CreateImages
 
     public sealed class Handler : IRequestHandler<Command, Result<string[]>>
     {
+        private readonly BlogDbContext _context;
         private readonly BlogGeneralOptions _options;
         private readonly IWebHostEnvironment _environment;
 
-        public Handler(IOptions<BlogGeneralOptions> options, IWebHostEnvironment environment)
+        public Handler(BlogDbContext context, IOptions<BlogGeneralOptions> options, IWebHostEnvironment environment)
         {
+            _context = context;
             _options = options.Value;
             _environment = environment;
         }
 
         public async Task<Result<string[]>> Handle(Command request, CancellationToken cancellationToken)
         {
-            var urls = new List<string>(request.Files.Count);
+            var images = new List<Image>(request.Files.Count);
 
-            foreach (var file in request.Files)
+            try
             {
-                var fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                foreach (var file in request.Files)
+                {
+                    var image = new Image
+                    {
+                        Name = Path.GetFileNameWithoutExtension(file.FileName),
+                        FileName = Guid.NewGuid() + Path.GetExtension(file.FileName).ToLowerInvariant(),
+                        Bytes = file.Length
+                    };
 
-                var path = Path.Combine(_environment.ContentRootPath, _options.ImagesDirectory, fileName);
+                    images.Add(image);
 
-                using var stream = new FileStream(path, FileMode.Create);
-                await file.CopyToAsync(stream, cancellationToken);
+                    using var stream = new FileStream(GetPath(image), FileMode.Create);
+                    await file.CopyToAsync(stream, cancellationToken);
+                }
 
-                urls.Add($"{_options.ImagesPrefix}/{fileName}");
+                await _context.Image.AddRangeAsync(images, cancellationToken);
+
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch
+            {
+                // Do not leave files on disk that are not registered in the database
+                images.ForEach(x => File.Delete(GetPath(x)));
+
+                throw;
             }
 
-            return Result.Ok(urls.ToArray());
+            return Result.Ok(images.Select(x => $"{_options.ImagesPrefix}/{x.FileName}").ToArray());
         }
+
+        private string GetPath(Image image) =>
+            Path.Combine(_environment.ContentRootPath, _options.ImagesDirectory, image.FileName);
     }
 }
 

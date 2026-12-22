@@ -25,6 +25,9 @@ internal static class BlogDataGenerator
             case Comment comment:
                 CommentGenerator.Populate(comment);
                 return;
+            case Image image:
+                ImageGenerator.Populate(image);
+                return;
             default:
                 throw new ArgumentOutOfRangeException();
         }
@@ -42,4 +45,9 @@ internal static class BlogDataGenerator
 
     private static readonly Faker<Comment> CommentGenerator = new Faker<Comment>()
         .RuleFor(x => x.Content, x => x.Lorem.Paragraphs(1));
+
+    private static readonly Faker<Image> ImageGenerator = new Faker<Image>()
+        .RuleFor(x => x.Name, x => x.Lorem.Word())
+        .RuleFor(x => x.FileName, _ => $"{Guid.NewGuid()}.png")
+        .RuleFor(x => x.Bytes, x => x.Random.Long(1, 1024));
 }
