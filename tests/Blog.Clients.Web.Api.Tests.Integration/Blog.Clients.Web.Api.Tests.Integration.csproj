@@ -30,6 +30,7 @@
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
+		<PackageReference Include="YamlDotNet" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\..\src\Blog.Clients.Web.Api\Blog.Clients.Web.Api.csproj" />
