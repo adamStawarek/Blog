@@ -368,3 +368,4 @@ FodyWeavers.xsd
 /src/blog.client/dist/
 /src/Blog.Clients.Web.Api/Media/**
 /infrastructure/media/**
+/Claude outputs/

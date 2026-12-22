@@ -1,0 +1,108 @@
+@use '../../../../../styles/variables' as vars;
+
+.library {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 5px;
+
+    mat-form-field {
+      flex-grow: 1;
+    }
+  }
+
+  // Fixed height prevents the grid from jumping when the progress bar shows up
+  &__progress {
+    flex-shrink: 0;
+    height: 4px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    align-content: start;
+    gap: 10px;
+    height: 45vh;
+    overflow-y: auto;
+  }
+
+  &__empty {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  &__details {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    mat-form-field {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  &__actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  &__spacer {
+    flex-grow: 1;
+  }
+
+  @media screen and (max-width: 768px) {
+    &__details {
+      flex-wrap: wrap;
+
+      mat-form-field {
+        flex-basis: 100%;
+      }
+    }
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 2px solid transparent;
+  background-color: vars.$surface-1;
+  color: white;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: vars.$surface-2;
+  }
+
+  &:focus-visible {
+    outline: 2px solid vars.$primary-6;
+  }
+
+  &.selected {
+    border-color: vars.$primary-3;
+  }
+
+  img {
+    width: 100%;
+    height: 100px;
+    object-fit: contain;
+    background-color: vars.$surface-0;
+  }
+
+  &__name {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 5px;
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+}

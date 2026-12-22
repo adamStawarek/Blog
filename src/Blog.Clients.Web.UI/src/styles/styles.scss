@@ -63,6 +63,44 @@ mat-icon.icon-btn {
   }
 }
 
+// Sizes of the images inserted into articles, see ImageSize.
+// Relative to the article width, so that each option looks different no matter how big the image is.
+.img {
+  &-sm,
+  &-md,
+  &-lg,
+  &-original {
+    max-width: 100%;
+    height: auto;
+  }
+
+  &-sm {
+    width: 25%;
+  }
+
+  &-md {
+    width: 50%;
+  }
+
+  &-lg {
+    width: 75%;
+  }
+
+  @media screen and (max-width: 768px) {
+    &-sm {
+      width: 50%;
+    }
+
+    &-md {
+      width: 75%;
+    }
+
+    &-lg {
+      width: 100%;
+    }
+  }
+}
+
 ::-webkit-scrollbar {
   width: 7px;
 

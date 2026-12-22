@@ -58,7 +58,14 @@
   </div>
   <!-- EDITOR -->
   <div class="container__content">
-    <angular-editor formControlName="content" [config]="config">
+    <angular-editor #editor formControlName="content" [config]="config">
+      <ng-template #customButtons>
+        @if (editor.modeVisual) {
+        <ae-toolbar-set>
+          <ae-button iconClass="fa fa-image" title="Insert Image" (buttonClick)="openImageLibrary()"></ae-button>
+        </ae-toolbar-set>
+        }
+      </ng-template>
     </angular-editor>
   </div>
   <!-- ACTIONS -->

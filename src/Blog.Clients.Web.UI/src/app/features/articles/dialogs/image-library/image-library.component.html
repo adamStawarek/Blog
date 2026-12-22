@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>Image library</h2>
+<mat-dialog-content class="library">
+  <!-- TOOLBAR -->
+  <div class="library__toolbar">
+    <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+      <mat-label>Search by name</mat-label>
+      <input matInput type="search" [formControl]="searchControl" />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+    <button mat-raised-button color="accent" type="button" [disabled]="isUploading()" (click)="fileInput.click()">
+      <mat-icon>upload</mat-icon>
+      Upload
+    </button>
+    <input #fileInput type="file" hidden multiple accept=".jpg,.jpeg,.png,.gif" aria-label="Upload images"
+      (change)="uploadImages(fileInput)" />
+  </div>
+  <div class="library__progress">
+    @if (isLoading() || isUploading()) {
+    <mat-progress-bar mode="indeterminate" color="accent"></mat-progress-bar>
+    }
+  </div>
+  <!-- IMAGES -->
+  <div class="library__grid">
+    @for (image of images(); track image.id) {
+    <button type="button" class="tile" [class.selected]="image.id === selectedImage()?.id"
+      [attr.aria-pressed]="image.id === selectedImage()?.id" (click)="selectImage(image)">
+      <img [src]="image.url" [alt]="image.altText || ''" loading="lazy" />
+      <span class="tile__name" [title]="image.name">{{image.name}}</span>
+    </button>
+    } @empty {
+    @if (!isLoading()) {
+    <p class="library__empty">
+      {{ searchControl.value ? 'No images match your search.' : 'No images yet. Upload the first one.' }}
+    </p>
+    }
+    }
+  </div>
+  <mat-paginator [length]="totalItems()" [pageIndex]="page()" [pageSize]="itemsPerPage" [hidePageSize]="true"
+    aria-label="Select page of images" (page)="onPageChanged($event)">
+  </mat-paginator>
+  <!-- DETAILS -->
+  @if (selectedImage(); as image) {
+  <form class="library__details" [formGroup]="detailsForm" (ngSubmit)="saveDetails(image)">
+    <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" maxlength="200" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" color="accent" subscriptSizing="dynamic">
+      <mat-label>Alternative text</mat-label>
+      <input matInput formControlName="altText" maxlength="400" placeholder="Describe the image..." />
+    </mat-form-field>
+    <button mat-icon-button type="submit" aria-label="Save image details"
+      [disabled]="detailsForm.pristine || detailsForm.invalid">
+      <mat-icon>save</mat-icon>
+    </button>
+    <button mat-icon-button type="button" aria-label="Delete image" (click)="deleteImage(image)">
+      <mat-icon>delete</mat-icon>
+    </button>
+  </form>
+  }
+</mat-dialog-content>
+<mat-dialog-actions class="library__actions">
+  <mat-button-toggle-group [formControl]="sizeControl" [hideSingleSelectionIndicator]="true" aria-label="Image size">
+    @for (size of sizes; track size.value) {
+    <mat-button-toggle [value]="size.value">{{size.label}}</mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <span class="library__spacer"></span>
+  <button mat-raised-button color="warn" type="button" mat-dialog-close>Cancel</button>
+  @if (selectedImage(); as image) {
+  <button mat-raised-button color="primary" type="button" (click)="insertImage(image)">Insert</button>
+  } @else {
+  <button mat-raised-button color="primary" type="button" disabled>Insert</button>
+  }
+</mat-dialog-actions>
