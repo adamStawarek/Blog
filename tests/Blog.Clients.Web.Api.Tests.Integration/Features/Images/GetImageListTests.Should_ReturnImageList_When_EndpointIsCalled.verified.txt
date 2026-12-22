@@ -1,0 +1,31 @@
+{
+  totalItems: 3,
+  totalPages: 1,
+  currentPage: 0,
+  items: [
+    {
+      id: Guid_1,
+      name: C,
+      url: /media/c.png,
+      altText: Alt C,
+      bytes: 300,
+      date: DateTimeOffset_1
+    },
+    {
+      id: Guid_2,
+      name: B,
+      url: /media/b.png,
+      altText: Alt B,
+      bytes: 200,
+      date: DateTimeOffset_1
+    },
+    {
+      id: Guid_3,
+      name: A,
+      url: /media/a.png,
+      altText: Alt A,
+      bytes: 100,
+      date: DateTimeOffset_1
+    }
+  ]
+}
