@@ -12,6 +12,7 @@
     <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageVersion Include="NSwag.AspNetCore" Version="14.8.0" />
     <PackageVersion Include="NSwag.MSBuild" Version="14.8.0" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />

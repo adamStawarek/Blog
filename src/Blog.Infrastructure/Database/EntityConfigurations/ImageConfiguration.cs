@@ -1,6 +1,5 @@
 ﻿using Blog.Domain.Entities;
 using Blog.Infrastructure.Database.EntityConfigurations.Base;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Blog.Infrastructure.Database.EntityConfigurations;

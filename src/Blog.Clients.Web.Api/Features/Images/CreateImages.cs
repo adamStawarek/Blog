@@ -1,4 +1,6 @@
-﻿using Blog.Application.Options;
+﻿using Blog.Application.Jobs;
+using Blog.Application.Options;
+using Blog.Application.Services.Jobs;
 using Blog.Clients.Web.Api.Auth;
 using Blog.Domain.Entities;
 using Blog.Infrastructure.Database;
@@ -104,7 +106,7 @@ public static class CreateImages
 public class CreateImageEndpoint : ICarterModule
 {
     public void AddRoutes(IEndpointRouteBuilder app) => app
-        .MapPost("api/images", async ([FromForm] IFormFileCollection files, ISender sender) =>
+        .MapPost("api/images", async ([FromForm] IFormFileCollection files, ISender sender, IBackgroundJobProcessor jobProcessor) =>
         {
             var result = await sender.Send(new Command
             {
@@ -115,6 +117,8 @@ public class CreateImageEndpoint : ICarterModule
             {
                 return Results.BadRequest();
             }
+
+            jobProcessor.Enqueue<IImagesBackupJob>();
 
             return Results.Ok(result.Value);
         })

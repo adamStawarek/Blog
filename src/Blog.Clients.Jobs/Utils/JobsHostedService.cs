@@ -17,6 +17,7 @@ public partial class JobsHostedService : IHostedService
     public Task StartAsync(CancellationToken cancellationToken)
     {
         RegisterJob<IDatabaseBackupJob>();
+        RegisterJob<IImagesBackupJob>();
 
         return Task.CompletedTask;
     }

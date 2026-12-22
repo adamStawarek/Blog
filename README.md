@@ -71,6 +71,12 @@ Local (from `src/Blog.Clients.Cli`):
 Production:  
 `docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm cli-apply-migrations images import --directory /app/media`
 
+### Images backup
+`IImagesBackupJob` uploads all images to Google Drive as `Images_{timestamp}.zip`, next to the database backups. 
+It runs after each upload and once a day. Old archives are not removed automatically.
+
+To restore, extract the latest archive to the media directory.
+
 ### Frontend project organization
 
 The organization of angular modules is based on this [website](https://medium.com/@marketing_26756/angular-best-practices-tips-for-project-structure-and-organization-490ca7950829).  

@@ -1,6 +1,5 @@
 ﻿using Blog.Clients.Web.Api.Auth;
 using Blog.Clients.Web.Api.Contracts;
-using Blog.Domain.Exceptions;
 using Blog.Infrastructure.Database;
 using Carter;
 using FluentResults;

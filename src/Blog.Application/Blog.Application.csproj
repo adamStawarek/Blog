@@ -1,7 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<ItemGroup>
+		<PackageReference Include="Hangfire.Core" />
 		<PackageReference Include="MediatR" />
 		<PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+		<!-- Hangfire.Core depends on a vulnerable version -->
+		<PackageReference Include="Newtonsoft.Json" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\Blog.Domain\Blog.Domain.csproj" />
