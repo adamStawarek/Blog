@@ -71,10 +71,14 @@ public class Program
             .GetSection(BlogGeneralOptions.Key)
             .Get<BlogGeneralOptions>()!;
 
+        var imagesPath = Path.Combine(builder.Environment.ContentRootPath, options.ImagesDirectory);
+
+        // PhysicalFileProvider throws when the directory does not exist
+        Directory.CreateDirectory(imagesPath);
+
         app.UseStaticFiles(new StaticFileOptions
         {
-            FileProvider = new PhysicalFileProvider(
-                Path.Combine(builder.Environment.ContentRootPath, options.ImagesDirectory)),
+            FileProvider = new PhysicalFileProvider(imagesPath),
             RequestPath = options.ImagesPrefix
         });
 

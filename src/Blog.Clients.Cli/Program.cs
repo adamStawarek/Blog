@@ -32,5 +32,6 @@ var app = builder.Build();
 
 app.AddSubCommand("database", x => x.AddCommands<DatabaseCommands>());
 app.AddSubCommand("users", x => x.AddCommands<UserCommands>());
+app.AddSubCommand("images", x => x.AddCommands<ImageCommands>());
 
 app.Run();

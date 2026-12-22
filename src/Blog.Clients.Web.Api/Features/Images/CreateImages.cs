@@ -1,4 +1,6 @@
 ﻿using Blog.Application.Options;
+using Blog.Clients.Web.Api.Auth;
+using Blog.Domain.Entities;
 using Carter;
 using FluentResults;
 using FluentValidation;
@@ -28,10 +30,8 @@ public static class CreateImages
               .Must(files => files.All(file => file.Length > 0))
               .WithMessage("All files must be non-empty.");
 
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
-
             RuleFor(c => c.Files)
-              .Must(files => files.All(file => allowedExtensions.Contains(Path.GetExtension(file.FileName).ToLowerInvariant())))
+              .Must(files => files.All(file => Image.AllowedExtensions.Contains(Path.GetExtension(file.FileName).ToLowerInvariant())))
               .WithMessage("All files must be of an allowed type.");
         }
     }
@@ -39,10 +39,12 @@ public static class CreateImages
     public sealed class Handler : IRequestHandler<Command, Result<string[]>>
     {
         private readonly BlogGeneralOptions _options;
+        private readonly IWebHostEnvironment _environment;
 
-        public Handler(IOptions<BlogGeneralOptions> options)
+        public Handler(IOptions<BlogGeneralOptions> options, IWebHostEnvironment environment)
         {
             _options = options.Value;
+            _environment = environment;
         }
 
         public async Task<Result<string[]>> Handle(Command request, CancellationToken cancellationToken)
@@ -53,7 +55,7 @@ public static class CreateImages
             {
                 var fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
 
-                var path = Path.Combine(_options.ImagesDirectory, fileName);
+                var path = Path.Combine(_environment.ContentRootPath, _options.ImagesDirectory, fileName);
 
                 using var stream = new FileStream(path, FileMode.Create);
                 await file.CopyToAsync(stream, cancellationToken);
@@ -83,7 +85,7 @@ public class CreateImageEndpoint : ICarterModule
 
             return Results.Ok(result.Value);
         })
-        .AllowAnonymous()
+        .RequireAuthorization(BlogAuthPolicies.AdminAccess)
         .DisableAntiforgery()
         .WithTags("Images")
         .WithName("CreateImage")

@@ -18,6 +18,7 @@ public sealed class BlogDbContext : IdentityDbContext<User, IdentityRole<Guid>, 
     public DbSet<User> User { get; set; }
     public DbSet<Article> Article { get; set; }
     public DbSet<Comment> Comment { get; set; }
+    public DbSet<Image> Image { get; set; }
 
     public BlogDbContext(DbContextOptions<BlogDbContext> dbContextOptions) : base(dbContextOptions)
     {
@@ -32,6 +33,7 @@ public sealed class BlogDbContext : IdentityDbContext<User, IdentityRole<Guid>, 
         var defaultSchema = "dbo";
         modelBuilder.Entity<Article>(entity => entity.ToTable("Articles", defaultSchema));
         modelBuilder.Entity<Comment>(entity => entity.ToTable("Comments", defaultSchema));
+        modelBuilder.Entity<Image>(entity => entity.ToTable("Images", defaultSchema));
 
         var identitySchema = "identity";
         modelBuilder.Entity<User>(entity => entity.ToTable("Users", identitySchema));

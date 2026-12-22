@@ -69,6 +69,8 @@ services:
     image: cli
     container_name: cli-apply-migrations
     command: ["database", "apply-migrations"]
+    volumes:
+      - ./media:/app/media:ro
     depends_on:
       database:
         condition: service_healthy

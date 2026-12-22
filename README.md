@@ -62,6 +62,15 @@ Below is the list of popular commands:
 3.	Update database:  
 `dotnet ef database update --startup-project "./../Blog.Clients.Web.Api/Blog.Clients.Web.Api.csproj"`  
 
+### Importing existing images
+Registers files from the media directory that are missing in the `Images` table (safe to run repeatedly).
+
+Local (from `src/Blog.Clients.Cli`):  
+`dotnet run -- images import --directory "./../Blog.Clients.Web.Api/Media"`
+
+Production:  
+`docker compose -f docker-compose.yml -f docker-compose.prod.yml run --rm cli-apply-migrations images import --directory /app/media`
+
 ### Frontend project organization
 
 The organization of angular modules is based on this [website](https://medium.com/@marketing_26756/angular-best-practices-tips-for-project-structure-and-organization-490ca7950829).  
