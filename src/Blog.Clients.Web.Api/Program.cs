@@ -79,7 +79,9 @@ public class Program
         app.UseStaticFiles(new StaticFileOptions
         {
             FileProvider = new PhysicalFileProvider(imagesPath),
-            RequestPath = options.ImagesPrefix
+            RequestPath = options.ImagesPrefix,
+            // Image files are never modified under the same name, so browsers can keep them without revalidation
+            OnPrepareResponse = x => x.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable"
         });
 
         app.UseSerilogRequestLogging();
