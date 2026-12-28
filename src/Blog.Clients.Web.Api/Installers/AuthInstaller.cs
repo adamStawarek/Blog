@@ -72,7 +72,8 @@ public static class AuthInstaller
             })
             .AddRoles<IdentityRole<Guid>>()
             .AddEntityFrameworkStores<BlogDbContext>()
-            .AddApiEndpoints();
+            .AddApiEndpoints()
+            .AddSignInManager<BlogSignInManager>();
 
         return services;
     }

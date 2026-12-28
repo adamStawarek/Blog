@@ -1,3 +1,4 @@
+using Blog.Application.Services.Email;
 using Blog.Application.Services.Jobs;
 using Blog.Clients.Web.Api.Tests.Integration.Mocks;
 using Blog.Infrastructure.Database;
@@ -62,6 +63,9 @@ public sealed class BlogApplicationFactory : WebApplicationFactory<Program>, IAs
 
             services.RemoveAll<IBackgroundJobProcessor>();
             services.AddSingleton<IBackgroundJobProcessor, BackgroundJobProcessorMock>();
+
+            services.RemoveAll<IEmailSender>();
+            services.AddSingleton<IEmailSender, EmailSenderMock>();
         });
     }
 

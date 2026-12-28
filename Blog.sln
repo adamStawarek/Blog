@@ -59,6 +59,7 @@ EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ADR", "ADR", "{9E7B99BD-0F9F-4094-A39A-C063FE334002}"
 	ProjectSection(SolutionItems) = preProject
 		docs\adr\0001-29122025-switch-smtp-server.md = docs\adr\0001-29122025-switch-smtp-server.md
+		docs\adr\0002-22122026-image-library.md = docs\adr\0002-22122026-image-library.md
 	EndProjectSection
 EndProject
 Global
