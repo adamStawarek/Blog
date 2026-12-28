@@ -1,4 +1,5 @@
-﻿using Blog.Application.Services.ApplicationUser;
+﻿using Blog.Application.Events.Base;
+using Blog.Application.Services.ApplicationUser;
 using Blog.Clients.Web.Api.Contracts;
 using Blog.Domain.Entities;
 using Blog.Domain.Entities.Enumerators;
@@ -120,7 +121,7 @@ public class CreateCommentEndpoint : ICarterModule
                 return Results.BadRequest();
             }
 
-            await mediator.Publish(new CommentPublishedEvent
+            await mediator.PublishDomainEvent(new CommentPublishedEvent
             {
                 CommentId = result.Value
             });

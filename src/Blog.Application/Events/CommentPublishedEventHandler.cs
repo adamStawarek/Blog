@@ -1,4 +1,5 @@
-﻿using Blog.Application.Jobs;
+﻿using Blog.Application.Events.Base;
+using Blog.Application.Jobs;
 using Blog.Application.Options;
 using Blog.Application.Services.Jobs;
 using Blog.Domain.Entities;
@@ -10,7 +11,7 @@ using Microsoft.Extensions.Options;
 
 namespace Blog.Application.Events;
 
-public class CommentPublishedEventHandler : INotificationHandler<CommentPublishedEvent>
+public class CommentPublishedEventHandler : INotificationHandler<DomainEventNotification<CommentPublishedEvent>>
 {
     private readonly IContext _context;
     private readonly IBackgroundJobProcessor _backgroundJobProcessor;
@@ -23,7 +24,7 @@ public class CommentPublishedEventHandler : INotificationHandler<CommentPublishe
         _options = options.Value;
     }
 
-    public async Task Handle(CommentPublishedEvent notification, CancellationToken cancellationToken)
+    public async Task Handle(DomainEventNotification<CommentPublishedEvent> notification, CancellationToken cancellationToken)
     {
         var comment = await _context.Get<Comment>()
             .Select(x => new
@@ -35,7 +36,7 @@ public class CommentPublishedEventHandler : INotificationHandler<CommentPublishe
                 ParentCommentAuthorEmail = x.ParentComment!.Author.Email,
                 ArticleAuthorEmail = x.Article.Author.Email,
             })
-            .FirstAsync(x => x.Id == notification.CommentId, cancellationToken);
+            .FirstAsync(x => x.Id == notification.DomainEvent.CommentId, cancellationToken);
 
         var articleLink = $"https://{_options.Domain}/articles/{comment.ArticleId.Value}";
 
