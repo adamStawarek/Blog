@@ -35,7 +35,7 @@ public static class EditArticle
                 .NotEmpty()
                 .MaximumLength(200);
 
-            RuleFor(c => c.Title)
+            RuleFor(c => c.Description)
                 .NotEmpty()
                 .MaximumLength(400);
 

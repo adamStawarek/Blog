@@ -42,11 +42,11 @@ public static class GetArticleList
         }
     }
 
-    internal sealed class Validator : AbstractValidator<Query>
+    public sealed class Validator : AbstractValidator<Query>
     {
         public Validator()
         {
-            RuleFor(x => x.ItemsPerPage).InclusiveBetween(1, 20);
+            RuleFor(x => x.ItemsPerPage).InclusiveBetween(1, 50);
             RuleFor(x => x.Page).GreaterThanOrEqualTo(0);
         }
     }

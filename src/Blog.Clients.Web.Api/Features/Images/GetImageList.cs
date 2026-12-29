@@ -40,7 +40,7 @@ public static class GetImageList
         }
     }
 
-    internal sealed class Validator : AbstractValidator<Query>
+    public sealed class Validator : AbstractValidator<Query>
     {
         public Validator()
         {

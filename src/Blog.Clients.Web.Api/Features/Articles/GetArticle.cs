@@ -42,7 +42,7 @@ public static class GetArticle
         }
     }
 
-    internal sealed class Validator : AbstractValidator<Query>
+    public sealed class Validator : AbstractValidator<Query>
     {
         public Validator()
         {
