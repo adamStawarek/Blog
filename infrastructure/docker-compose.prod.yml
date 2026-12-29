@@ -16,6 +16,7 @@ services:
       - ConnectionStrings__HangfireDbContext=Server=tcp:database;Initial Catalog=BlogDb;Persist Security Info=False;User Id=sa;Password=${DATABASE_PASS};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;
     volumes:
       - ./logs/web:/app/logs
+      - ./conf/appsettings.web.json:/app/appsettings.json:ro
       - ./media:/app/media:rw
       -  ${CERT_PATH}:/certs/certificate.pfx:ro
     ports:
@@ -40,6 +41,7 @@ services:
       - ConnectionStrings__HangfireDbContext=Server=tcp:database;Initial Catalog=BlogDb;Persist Security Info=False;User Id=sa;Password=${DATABASE_PASS};MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=True;Connection Timeout=30;
     volumes:
         - ./logs/jobs:/app/logs
+        - ./conf/appsettings.jobs.json:/app/appsettings.json:ro
         - ./media:/app/media:ro
         -  ${CERT_PATH}:/certs/certificate.pfx:ro
         - ./backup:/app/backup:ro
@@ -52,6 +54,7 @@ services:
     container_name: cli-apply-migrations
     command: ["database", "apply-migrations"]
     volumes:
+      - ./conf/appsettings.cli.json:/app/appsettings.json:ro
       - ./media:/app/media:rw
     depends_on:
       database:

@@ -17,23 +17,6 @@ jobs:
     - name: Log in to the GitHub Container Registry
       run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login https://ghcr.io -u ${{ github.actor }} --password-stdin
 
-    - name: Subsitute variables in appsettings.json
-      uses: microsoft/variable-substitution@v1
-      with:
-        files: '**/appsettings.json'
-      env:
-        ConnectionStrings.BlogDbContext: ${{ secrets.DB_CONNECTION_STRING }}
-        Email.SmtpHost: ${{ secrets.MAIL_SMTP_HOST }}  
-        Email.SmtpPort: ${{ secrets.MAIL_SMTP_PORT }}  
-        Email.SmtpUser: ${{ secrets.MAIL_SMTP_USER }}  
-        Email.SmtpPassword: ${{ secrets.MAIL_SMTP_PASSWORD }}  
-        Email.SenderAddress: ${{ vars.MAIL_SENDER_ADDRESS }}  
-        Email.SenderName: ${{ vars.MAIL_SENDER_NAME }}
-        Seq.ApiKey: ${{ secrets.SEQ_API_KEY }}
-        GoogleDrive.ApplicationName: ${{ vars.GOOGLE_DRIVE_APP_NAME }}
-        GoogleDrive.RootDirectoryId: ${{ vars.GOOGLE_DRIVE_ROOT_DIR_ID }}
-        GoogleDrive.CredentialsJSON: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
-      
     - name: Build & push WEB docker image
       run: |
         WEB_IMAGE_ID=ghcr.io/${{ github.repository_owner }}/web:${{ github.sha }}
@@ -55,14 +38,45 @@ jobs:
         docker build . --build-arg BUILD_CONFIGURATION=Release --file src/Blog.Clients.Cli/Dockerfile --tag $CLI_IMAGE_ID
         docker push $CLI_IMAGE_ID
 
-    - name: Copy docker files via ssh
+    # Must stay after the image builds, so the pushed images contain no secrets
+    - name: Subsitute variables in appsettings.json
+      uses: microsoft/variable-substitution@v1
+      with:
+        files: '**/appsettings.json'
+      env:
+        ConnectionStrings.BlogDbContext: ${{ secrets.DB_CONNECTION_STRING }}
+        Email.SmtpHost: ${{ secrets.MAIL_SMTP_HOST }}  
+        Email.SmtpPort: ${{ secrets.MAIL_SMTP_PORT }}  
+        Email.SmtpUser: ${{ secrets.MAIL_SMTP_USER }}  
+        Email.SmtpPassword: ${{ secrets.MAIL_SMTP_PASSWORD }}  
+        Email.SenderAddress: ${{ vars.MAIL_SENDER_ADDRESS }}  
+        Email.SenderName: ${{ vars.MAIL_SENDER_NAME }}
+        Seq.ApiKey: ${{ secrets.SEQ_API_KEY }}
+        GoogleDrive.ApplicationName: ${{ vars.GOOGLE_DRIVE_APP_NAME }}
+        GoogleDrive.RootDirectoryId: ${{ vars.GOOGLE_DRIVE_ROOT_DIR_ID }}
+        GoogleDrive.CredentialsJSON: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}
+
+    - name: Collect appsettings
+      run: |
+        mkdir -p infrastructure/conf
+        cp src/Blog.Clients.Web.Api/appsettings.json infrastructure/conf/appsettings.web.json
+        cp src/Blog.Clients.Jobs/appsettings.json infrastructure/conf/appsettings.jobs.json
+        cp src/Blog.Clients.Cli/appsettings.json infrastructure/conf/appsettings.cli.json
+
+    - name: Copy docker files and appsettings via ssh
       uses: appleboy/scp-action@v0.1.7
       with:
         host: ${{ secrets.VPS_HOST }}
         username: ${{ secrets.VPS_USER }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
         passphrase: ${{ secrets.SSH_PASSPHRASE }}
-        source: "infrastructure/prod.env,infrastructure/docker-compose.yml,infrastructure/docker-compose.prod.yml"
+        source: >-
+          infrastructure/prod.env,
+          infrastructure/docker-compose.yml,
+          infrastructure/docker-compose.prod.yml,
+          infrastructure/conf/appsettings.web.json,
+          infrastructure/conf/appsettings.jobs.json,
+          infrastructure/conf/appsettings.cli.json
         target: "/home/${{ secrets.VPS_USER }}"
         strip_components: 1
     
@@ -83,4 +97,7 @@ jobs:
             cat prod.env
             mv prod.env .env
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login https://ghcr.io -u ${{ github.actor }} --password-stdin
+            chmod 600 conf/appsettings.web.json conf/appsettings.jobs.json
+            # The cli container does not run as root, so it needs read access for others
+            chmod 644 conf/appsettings.cli.json
             docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
