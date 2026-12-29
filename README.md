@@ -2,31 +2,31 @@
 
 ## Infrastructure 
 
-Before one can start the application, additional tools needs to be up and running like 
+Before one can start the application, additional tools need to be up and running, like 
 sql server and seq.
 
-Prerquisute: 
+Prerequisites: 
 1. Install [podman](https://podman-desktop.io/docs/installation) (or docker).  
-2. From the root directory navigate to `infrastructure/development`.  
-2. Open terminal and ensure podman is running (`podman machine start`).  
+2. From the root directory navigate to `infrastructure`.  
+3. Open terminal and ensure podman is running (`podman machine start`).  
 
-Below are serveral most common commands: 
-* Run services: `podman compose --env-file dev.env`  
+Below are several of the most common commands: 
+* Run services: `podman compose --env-file dev.env up -d`  
 * Stop services: `podman compose stop`  
 * Remove containers: `podman compose down && podman container prune -f`
 * Remove containers with volumes: `podman compose down -v && podman container prune -f`  
 
 Seq:  
->	**Url**: [http://localhost:5555](http://localhost:5341)  
+>	**Url**: [http://localhost:5555](http://localhost:5555)  
 
 Database:  
 >	**Server**: 127.0.0.1,1533  
 >	**User**: sa  
 >	**Password**: Password#123  
 
-To use sql server already that is already installed on the machine instead of podman container replace connection 
-string from appsettings.development.json with following value:   
-`Data Source=.;Initial Catalog=BlogDb;Integrated Security=true;TrustServerCertificate=True`.
+By default `appsettings.Development.json` (in the Web.Api, Jobs and Cli projects) points to a sql server installed on the 
+machine. To use the podman container instead, replace the connection strings with the following value:   
+`Data Source=127.0.0.1,1533;Initial Catalog=BlogDb;User Id=sa;Password=Password#123;TrustServerCertificate=True`.
 
 ### Running web application with compose
 
