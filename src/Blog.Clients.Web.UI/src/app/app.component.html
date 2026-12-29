@@ -1,7 +1,7 @@
 ﻿<app-spinner></app-spinner>
 <div class="container" [class.compact]="compactView">
-  <div class="container__sidenav" *ngIf="!rawPage">
-    <ng-container *ngIf="!compactView">
+  <ng-container *ngIf="!rawPage">
+    <div class="container__sidenav">
       <img src="assets/author.jpg" alt="author">
       <p>{{blogData.author.bio}}</p>
       <a mat-raised-button color="secondary" [href]="blogData.author.github" target="_blank">
@@ -12,11 +12,11 @@
         <mat-icon svgIcon="linkedin"></mat-icon>
         Linkedin
       </a>
-    </ng-container>
-    <button class="container__sidenav__toggle" mat-mini-fab color="accent" (click)="compactView = !compactView">
+    </div>
+    <button class="container__toggle" mat-mini-fab color="accent" (click)="compactView = !compactView">
       <mat-icon>{{ compactView ? 'keyboard_arrow_right' : 'keyboard_arrow_left' }}</mat-icon>
     </button>
-  </div>
+  </ng-container>
   <div class="container__content">
     <div class="container__content__top-panel" *ngIf="authService.isAuthenticated$| async">
       Hello {{(authService.user$ | async)?.name}} :)

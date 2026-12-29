@@ -1,29 +1,31 @@
 ﻿@use '../styles/variables' as vars;
 
+$sidenav-width: 360px;
+$sidenav-animation: 0.1s;
+$toggle-size: 60px; // including margins
+
 .container {
+  position: relative;
   display: flex;
   flex-direction: row;
   min-height: 100vh;
   min-height: 100dvh;
 
+  // Slides over the page. Its width is never animated, as that re-wraps the text on every frame
   &__sidenav {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 1;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     padding: 15px;
     gap: 15px;
+    width: $sidenav-width;
+    overflow-y: auto;
     background-color: vars.$surface-1;
-    width: 400px;
-    transition: width 0.1s;
-    position: relative;
-
-    &__toggle {
-      position: absolute;
-      right: 0;
-      bottom: 0;
-      cursor: pointer;
-      z-index: 1;
-      margin: 10px;
-    }
+    clip-path: inset(0);
+    transition: clip-path $sidenav-animation, visibility $sidenav-animation;
 
     img {
       max-height: 150px;
@@ -37,8 +39,19 @@
     }
   }
 
+  &__toggle {
+    position: absolute;
+    left: calc($sidenav-width - $toggle-size);
+    bottom: 0;
+    cursor: pointer;
+    z-index: 2;
+    margin: 10px;
+    transition: left $sidenav-animation;
+  }
+
   &__content {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 100vh;
     height: 100dvh;
     overflow-y: auto;
@@ -59,26 +72,41 @@
   }
 }
 
-.compact .container {
-  &__sidenav {
-    width: 0;
-    padding: 0;
+// Make room for the sidenav only once it has fully covered that space
+.container__sidenav~.container__content {
+  margin-left: $sidenav-width;
+  transition: margin-left 0s $sidenav-animation, visibility 0s $sidenav-animation;
+}
 
-    &__toggle {
-      right: unset;
-      left: 0;
-    }
+.compact {
+  .container__sidenav {
+    clip-path: inset(0 100% 0 0);
+    visibility: hidden;
+  }
+
+  .container__toggle {
+    left: 0;
+  }
+
+  .container__sidenav~.container__content {
+    margin-left: 0;
+    transition: none;
   }
 }
 
 @media screen and (max-width: 768px) {
-  :not(.compact) .container {
-    &__sidenav {
-      width: 100%;
+  .container__sidenav {
+    width: 100%;
+  }
+
+  .container:not(.compact) {
+    .container__toggle {
+      left: calc(100% - $toggle-size);
     }
 
-    &__content {
-      display: none;
+    .container__sidenav~.container__content {
+      margin-left: 0;
+      visibility: hidden;
     }
   }
 }
